@@ -33,8 +33,11 @@ services:
       JWT_SECRET: ${JWT_SECRET:-rail-density-development-only}
       SEED_DEMO: ${SEED_DEMO:-true}
       ARTIFACT_DIR: /artifacts
+      INTAKE_BASE_DIR: /intake
     ports: ["${BACKEND_PORT:-19210}:8000"]
-    volumes: ["analysis-artifacts:/artifacts"]
+    volumes:
+      - analysis-artifacts:/artifacts
+      - intake-data:/intake
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -49,7 +52,9 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-rail-density}-worker
     command: ["python", "-m", "src.worker"]
     environment: *app-env
-    volumes: ["analysis-artifacts:/artifacts"]
+    volumes:
+      - analysis-artifacts:/artifacts
+      - intake-data:/intake
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -74,3 +79,4 @@ volumes:
   db-data:
   redis-data:
   analysis-artifacts:
+  intake-data:
